@@ -1,0 +1,300 @@
+﻿@page
+@model ZadMuslim.Pages.Admin.CharityModel
+@{
+    Layout = null;
+    var initial = string.IsNullOrWhiteSpace(Model.AdminName)
+        ? "A"
+        : Model.AdminName.Trim().Substring(0, 1).ToUpperInvariant();
+}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ZAD Muslim | Charity Admin</title>
+    <link rel="icon" type="image/x-icon" href="/image/logo.png">
+    <link rel="stylesheet" href="/static/css/charity_admin.css" />
+    <script src="/static/js/charity_admin.js" defer></script>
+    <link rel="stylesheet" href="/static/css/sidebar.css" />
+    <script src="/static/js/sidebar.js" defer></script>
+</head>
+<body>
+    @* Anti-forgery token: charity_admin.js sends it with every POST *@
+    @Html.AntiForgeryToken()
+
+    @* Initial data loaded from SQL Server *@
+    <script id="charityData" type="application/json">@Html.Raw(Model.StateJson)</script>
+
+    <div class="dashboard">
+        <aside class="sidebar">
+            <div class="logo-container">
+                <img src="/image/icon_home_page.png" alt="ZAD Muslim" class="logo-img" />
+            </div>
+            <div class="sidebar-divider"></div>
+            <nav class="navigation">
+                <a href="/Admin/Dashboard" class="nav-item"><span class="nav-icon">⌂</span><span>Home Admin</span></a>
+                <a href="/Admin/Users" class="nav-item"><span class="nav-icon">♙</span><span>Users Management</span></a>
+                <a href="/Admin/adhkar_admin" class="nav-item"><span class="nav-icon">✧</span><span>Adhkar Admin</span></a>
+                <a href="/Admin/AdminCharity" class="nav-item active"><span class="nav-icon">♡</span><span>Charity Admin</span></a>
+                <a href="/Admin/ProfileAdmin" class="nav-item"><span class="nav-icon">⚙</span><span>Profile Settings</span></a>
+            </nav>
+            <div class="sidebar-bottom">
+                <form method="post" action="/Logout" style="margin:0;">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="nav-item logout-btn" style="width:100%;background:transparent;border:none;cursor:pointer;text-align:left;">
+                        <span class="nav-icon">↪</span><span>Logout</span>
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-header">
+                <div>
+                    <p class="eyebrow">MANAGE YOUR CHARITY ACTIVITIES</p>
+                    <h1>Charity <span>Admin</span></h1>
+                    <p class="subtitle">Manage campaigns, review donations and track your impact.</p>
+                </div>
+                <div class="user-profile">
+                    <div class="avatar">@initial</div>
+                    <div>
+                        <h4>@Model.AdminName</h4>
+                        <p>System Admin</p>
+                    </div>
+                </div>
+            </header>
+
+            <section class="welcome-banner">
+                <div class="banner-content">
+                    <span class="banner-tag">ADMINISTRATION</span>
+                    <h2>Make every campaign<br /><span>count.</span></h2>
+                    <p>Keep campaigns organized and help every contribution reach its purpose.</p>
+                </div>
+            </section>
+
+            <!-- Statistics -->
+            <section class="stats">
+                <article class="stat-card">
+                    <div class="stat-icon">♡</div>
+                    <div>
+                        <p>Total Campaigns</p>
+                        <h2 id="totalCampaigns">0</h2>
+                        <small>Across all categories</small>
+                    </div>
+                </article>
+                <article class="stat-card">
+                    <div class="stat-icon">◷</div>
+                    <div>
+                        <p>Pending Review</p>
+                        <h2 id="pendingCampaigns">0</h2>
+                        <small>Waiting for approval</small>
+                    </div>
+                </article>
+                <article class="stat-card">
+                    <div class="stat-icon">▤</div>
+                    <div>
+                        <p>Total Donations</p>
+                        <h2 id="totalDonations">$0</h2>
+                        <small>Recorded contributions</small>
+                    </div>
+                </article>
+                <article class="stat-card">
+                    <div class="stat-icon">✓</div>
+                    <div>
+                        <p>Active Campaigns</p>
+                        <h2 id="activeCampaigns">0</h2>
+                        <small>Currently published</small>
+                    </div>
+                </article>
+            </section>
+
+            <!-- Campaigns -->
+            <section class="panel campaign-panel" id="campaigns">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">CAMPAIGN CONTROL</p>
+                        <h2>Charity Campaigns</h2>
+                        <p class="muted">Create, update and manage fundraising campaigns.</p>
+                    </div>
+                    <div class="heading-actions">
+                        <button class="secondary-btn" id="manageCategoriesBtn" type="button">Manage Categories</button>
+                        <button class="primary-btn" id="addCampaignBtn" type="button">+ Add New Campaign</button>
+                    </div>
+                </div>
+
+                <div class="toolbar">
+                    <div class="search-box">
+                        <span>⌕</span>
+                        <input id="searchInput" type="search" placeholder="Search campaigns..." />
+                    </div>
+                    <select id="statusFilter">
+                        <option value="all">All Statuses</option>
+                        <option>Active</option>
+                        <option>Pending</option>
+                        <option>Completed</option>
+                    </select>
+                    <select id="categoryFilter">
+                        <option value="all">All Categories</option>
+                    </select>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Campaign</th>
+                                <th>Category</th>
+                                <th>Start Date</th>
+                                <th>End Date</th>
+                                <th>Raised / Goal</th>
+                                <th>Progress</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="campaignTable"></tbody>
+                    </table>
+                </div>
+                <p class="empty-state" id="emptyState">No campaigns match your search.</p>
+            </section>
+
+            <!-- Donations and Categories -->
+            <section class="lower-grid">
+                <section class="panel" id="donations">
+                    <div class="section-heading compact">
+                        <div>
+                            <p class="eyebrow">CONTRIBUTIONS</p>
+                            <h2>Recent Donations</h2>
+                        </div>
+                        <button class="text-link" id="showAllDonationsBtn" type="button">View all →</button>
+                    </div>
+                    <div class="donation-list" id="donationList"></div>
+                </section>
+
+                <section class="panel" id="categories">
+                    <div class="section-heading compact">
+                        <div>
+                            <p class="eyebrow">ORGANIZATION</p>
+                            <h2>Campaign Categories</h2>
+                        </div>
+                    </div>
+                    <div class="category-list" id="categoryList"></div>
+                </section>
+            </section>
+
+            <!-- Donation History -->
+            <section class="panel history-panel" id="donationHistory">
+                <div class="section-heading compact">
+                    <div>
+                        <p class="eyebrow">DONATION TRACKING</p>
+                        <h2>Campaign Donation History</h2>
+                        <p class="muted">Choose a campaign to review its recorded donations.</p>
+                    </div>
+                    <select id="historyCampaignSelect" aria-label="Choose campaign for donation history"></select>
+                </div>
+                <div class="history-summary" id="historySummary"></div>
+                <div class="table-wrap">
+                    <table class="history-table">
+                        <thead>
+                            <tr>
+                                <th>Donor</th>
+                                <th>Amount</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Details</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTable"></tbody>
+                    </table>
+                </div>
+                <p class="empty-state" id="historyEmpty">No donations recorded for this campaign.</p>
+            </section>
+
+            <footer>
+                ZAD Muslim © 2026
+                <span>Charity Administration Panel</span>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Add / Edit Campaign Modal -->
+    <div class="modal" id="campaignModal" aria-hidden="true">
+        <div class="modal-card">
+            <button class="close-modal" data-close="campaignModal" aria-label="Close">×</button>
+            <p class="eyebrow">CAMPAIGN DETAILS</p>
+            <h2 id="modalTitle">Add New Campaign</h2>
+
+            <form id="campaignForm">
+                <label for="campaignName">Campaign Name</label>
+                <input id="campaignName" required maxlength="150" placeholder="Enter campaign name" />
+
+                <label for="campaignCategory">Category</label>
+                <select id="campaignCategory" required></select>
+
+                <label for="campaignStartDate">Start Date</label>
+                <input id="campaignStartDate" type="date" required />
+
+                <label for="campaignEndDate">End Date</label>
+                <input id="campaignEndDate" type="date" required />
+
+                <label for="campaignDescription">Description</label>
+                <textarea id="campaignDescription" rows="3" maxlength="500"
+                          placeholder="Write a short campaign description..."></textarea>
+
+                <label for="campaignGoal">Target Amount ($)</label>
+                <input id="campaignGoal" type="number" min="1" step="0.01" required placeholder="e.g. 5000" />
+
+                <label for="campaignStatus">Status</label>
+                <select id="campaignStatus">
+                    <option>Active</option>
+                    <option>Pending</option>
+                    <option>Completed</option>
+                </select>
+
+                <button class="primary-btn submit-btn" type="submit">Save Campaign</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Description Modal -->
+    <div class="modal" id="descriptionModal" aria-hidden="true">
+        <div class="modal-card">
+            <button class="close-modal" data-close="descriptionModal" aria-label="Close">×</button>
+            <p class="eyebrow">CAMPAIGN DESCRIPTION</p>
+            <h2 id="descriptionCampaignName">Campaign</h2>
+            <label for="descriptionText">Description</label>
+            <textarea id="descriptionText" rows="6" maxlength="500"
+                      placeholder="Write a short campaign description..."></textarea>
+            <div class="modal-actions">
+                <button class="secondary-btn" data-close="descriptionModal" type="button">Cancel</button>
+                <button class="primary-btn" id="saveDescriptionBtn" type="button">Save Description</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Categories Modal -->
+    <div class="modal" id="categoriesModal" aria-hidden="true">
+        <div class="modal-card wide-modal">
+            <button class="close-modal" data-close="categoriesModal" aria-label="Close">×</button>
+            <p class="eyebrow">ORGANIZATION</p>
+            <h2>Manage Campaign Categories</h2>
+            <form id="categoryForm" class="inline-form">
+                <input id="categoryNameInput" required maxlength="100" placeholder="New category name" />
+                <button class="primary-btn" type="submit" id="categorySubmitBtn">Add Category</button>
+                <button class="secondary-btn hidden" type="button" id="cancelCategoryEditBtn">Cancel Edit</button>
+            </form>
+            <div class="category-manage-list" id="categoryManageList"></div>
+        </div>
+    </div>
+
+    <!-- Donation Details Modal -->
+    <div class="modal" id="donationModal" aria-hidden="true">
+        <div class="modal-card">
+            <button class="close-modal" data-close="donationModal" aria-label="Close">×</button>
+            <p class="eyebrow">CONTRIBUTION RECORD</p>
+            <h2>Donation Details</h2>
+            <div class="detail-grid" id="donationDetails"></div>
+        </div>
+    </div>
+</body>
+</html>

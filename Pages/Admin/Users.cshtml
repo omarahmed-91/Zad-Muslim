@@ -1,0 +1,240 @@
+﻿@page
+@model ZadMuslim.Pages.Admin.UsersModel
+@{
+    Layout = null;
+}
+
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ZAD Muslim | Users Management</title>
+    <link rel="icon" type="image/png" href="/image/logo.png" />
+    <link rel="stylesheet" href="/static/css/users_management.css?v=2" />
+    <link rel="stylesheet" href="/static/css/sidebar.css" />
+    <script src="/static/js/sidebar.js" defer></script>
+</head>
+
+<body>
+    <aside class="sidebar admin-sidebar">
+        <div class="logo-container">
+            <img src="/image/icon_home_page.png" alt="Zad Muslim" class="logo-img" />
+        </div>
+
+        <div class="sidebar-divider"></div>
+
+        <nav class="navigation">
+            <a href="/Admin/Dashboard" class="nav-item">
+                <span class="nav-icon">⌂</span>
+                <span>Home Admin</span>
+            </a>
+            <a href="/Admin/Users" class="nav-item active">
+                <span class="nav-icon">♙</span>
+                <span>Users Management</span>
+            </a>
+            <a href="/Admin/adhkar_admin" class="nav-item">
+                <span class="nav-icon">✧</span>
+                <span>Adhkar Admin</span>
+            </a>
+            <a href="/Admin/AdminCharity" class="nav-item">
+                <span class="nav-icon">♡</span>
+                <span>Charity Admin</span>
+            </a>
+            <a href="/Admin/ProfileAdmin" class="nav-item">
+                <span class="nav-icon">⚙</span>
+                <span>Profile Settings</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <form method="post" action="/Logout" class="sidebar-logout-form" onsubmit="return confirm('Are you sure you want to log out?');">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="nav-item" style="width:100%;background:rgba(220,70,70,.12);border:1px solid rgba(220,70,70,.35);color:#ff9c9c;cursor:pointer;justify-content:center;">
+                    <span class="nav-icon">↪</span>
+                    <span>Logout</span>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="users-container">
+            <header class="page-header">
+                <div>
+                    <p class="header-subtitle">ZAD MUSLIM MANAGEMENT</p>
+                    <h1>Users Management</h1>
+                    <p class="header-description">Manage users, accounts, roles, and access permissions.</p>
+                </div>
+
+                <a href="/Admin/Dashboard" class="back-btn">← Dashboard</a>
+            </header>
+
+            <section class="summary-grid">
+                <div class="summary-card">
+                    <div class="summary-icon">♙</div>
+                    <div>
+                        <p>Total Users</p>
+                        <h2 id="totalUsers">@Model.TotalUsers</h2>
+                    </div>
+                </div>
+
+                <div class="summary-card">
+                    <div class="summary-icon">✓</div>
+                    <div>
+                        <p>Active Users</p>
+                        <h2 id="activeUsers">@Model.ActiveUsers</h2>
+                    </div>
+                </div>
+
+                <div class="summary-card">
+                    <div class="summary-icon">○</div>
+                    <div>
+                        <p>Inactive Users</p>
+                        <h2 id="inactiveUsers">@Model.InactiveUsers</h2>
+                    </div>
+                </div>
+
+                <div class="summary-card">
+                    <div class="summary-icon">♛</div>
+                    <div>
+                        <p>Administrators</p>
+                        <h2 id="adminUsers">@Model.AdminUsers</h2>
+                    </div>
+                </div>
+            </section>
+
+            <section class="users-panel">
+                <div class="panel-header">
+                    <div>
+                        <h2>All Users</h2>
+                        <p>View and manage registered accounts</p>
+                    </div>
+
+                    <button type="button" class="add-admin-btn" onclick="openAddModal()">+ Add New Admin</button>
+                </div>
+
+                <div class="toolbar">
+                    <div class="search-box">
+                        <span>⌕</span>
+                        <input type="text" id="searchInput" placeholder="Search by name or email..." />
+                    </div>
+
+                    <select id="roleFilter">
+                        <option value="all">All Roles</option>
+                        <option value="User">User</option>
+                        <option value="Admin">Admin</option>
+                    </select>
+
+                    <select id="statusFilter">
+                        <option value="all">All Status</option>
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                    </select>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody"></tbody>
+                    </table>
+
+                    <div id="emptyMessage" class="empty-message" hidden>No users found.</div>
+                </div>
+
+                <div class="table-footer">
+                    <p id="resultsCount">Showing @Model.TotalUsers of @Model.TotalUsers users</p>
+                </div>
+            </section>
+
+            <footer class="page-footer">© 2026 ZAD Muslim | Users Management</footer>
+        </div>
+    </main>
+
+    <!-- VIEW / EDIT MODAL -->
+    <div class="modal" id="userModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h2 id="modalTitle">User Details</h2>
+                    <p>Account information</p>
+                </div>
+                <button type="button" class="close-btn" onclick="closeModal()">×</button>
+            </div>
+
+            <form id="userForm">
+                <input type="hidden" id="userId" />
+
+                <label for="userName">Full Name</label>
+                <input type="text" id="userName" maxlength="100" required disabled />
+
+                <label for="userEmail">Email Address</label>
+                <input type="email" id="userEmail" maxlength="150" required disabled />
+
+                <label for="userRole">Role</label>
+                <select id="userRole" disabled>
+                    <option value="User">User</option>
+                    <option value="Admin">Admin</option>
+                </select>
+
+                <label for="userStatus">Account Status</label>
+                <select id="userStatus" disabled>
+                    <option value="Active">Active</option>
+                    <option value="Inactive">Inactive</option>
+                </select>
+
+                <div class="modal-actions">
+                    <button type="button" class="cancel-btn" onclick="closeModal()">Close</button>
+                    <button type="button" id="editBtn" class="edit-btn" onclick="enableEditing()">Edit User</button>
+                    <button type="submit" id="saveBtn" class="save-btn" hidden>Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ADD ADMIN MODAL -->
+    <div class="modal" id="addAdminModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h2>Create New Admin</h2>
+                    <p>Add an administrator account</p>
+                </div>
+                <button type="button" class="close-btn" onclick="closeAddModal()">×</button>
+            </div>
+
+            <form id="addAdminForm">
+                <label for="newAdminName">Full Name</label>
+                <input type="text" id="newAdminName" maxlength="100" required />
+
+                <label for="newAdminEmail">Email Address</label>
+                <input type="email" id="newAdminEmail" maxlength="150" required />
+
+                <label for="newAdminPassword">Password</label>
+                <input type="password" id="newAdminPassword" minlength="8" required />
+
+                <label for="confirmAdminPassword">Confirm Password</label>
+                <input type="password" id="confirmAdminPassword" minlength="8" required />
+
+                <div class="modal-actions">
+                    <button type="button" class="cancel-btn" onclick="closeAddModal()">Cancel</button>
+                    <button type="submit" class="save-btn">Create Admin</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+            window.initialUsersData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.InitialUsers));
+    </script>
+    <script src="/static/js/users_management.js?v=3"></script>
+</body>
+</html>

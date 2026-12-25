@@ -1,0 +1,269 @@
+﻿@page
+@model ZadMuslim.Pages.Admin.DashboardModel
+@{
+    Layout = null;
+}
+
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ZAD Muslim | Home Admin</title>
+    <link rel="icon" type="image/x-icon" href="/image/logo.png" />
+    <link rel="stylesheet" href="/static/css/admin_dashboard.css?v=2" />
+    <link rel="stylesheet" href="/static/css/sidebar.css" />
+    <script src="/static/js/sidebar.js" defer></script>
+</head>
+
+<body>
+    <aside class="sidebar admin-sidebar">
+        <div class="logo-container">
+            <img src="/image/icon_home_page.png" alt="Zad Muslim" class="logo-img" />
+        </div>
+
+        <div class="sidebar-divider"></div>
+
+        <nav class="navigation">
+            <a href="/Admin/Dashboard" class="nav-item active">
+                <span class="nav-icon">⌂</span>
+                <span>Home Admin</span>
+            </a>
+            <a href="/Admin/Users" class="nav-item">
+                <span class="nav-icon">♙</span>
+                <span>Users Management</span>
+            </a>
+            <a href="/Admin/adhkar_admin" class="nav-item">
+                <span class="nav-icon">✧</span>
+                <span>Adhkar Admin</span>
+            </a>
+            <a href="/Admin/AdminCharity" class="nav-item">
+                <span class="nav-icon">♡</span>
+                <span>Charity Admin</span>
+            </a>
+            <a href="/Admin/ProfileAdmin" class="nav-item">
+                <span class="nav-icon">⚙</span>
+                <span>Profile Settings</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <form method="post" action="/Logout" class="sidebar-logout-form" onsubmit="return confirm('Are you sure you want to log out?');">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="nav-item" style="width:100%;background:rgba(220,70,70,.12);border:1px solid rgba(220,70,70,.35);color:#ff9c9c;cursor:pointer;justify-content:center;">
+                    <span class="nav-icon">↪</span>
+                    <span>Logout</span>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="dashboard-container">
+            <header class="dashboard-header">
+                <div>
+                    <p class="header-subtitle">ZAD MUSLIM MANAGEMENT</p>
+                    <h1>Home Admin</h1>
+                    <p class="header-description">Live overview of your platform from SQL Server.</p>
+                </div>
+
+                <div class="header-date">
+                    <span>◷</span>
+                    <span id="currentDate"></span>
+                </div>
+            </header>
+
+            <!-- OVERVIEW STATISTICS -->
+            <section class="stats-section">
+                <div class="section-heading">
+                    <h2>Overview Statistics</h2>
+                    <p>Real-time platform numbers</p>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card users-card">
+                        <div class="stat-top">
+                            <div class="stat-icon">♙</div>
+                            <span class="stat-label">USERS</span>
+                        </div>
+                        <h3 class="stat-number">@Model.TotalUsers.ToString("N0")</h3>
+                        <p class="stat-title">Total Users</p>
+                        <a href="/Admin/Users" class="manage-users-btn">Manage Users <span>→</span></a>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <div class="stat-icon">♡</div>
+                            <span class="stat-label">CHARITY</span>
+                        </div>
+                        <h3 class="stat-number">@Model.TotalCampaigns.ToString("N0")</h3>
+                        <p class="stat-title">Charity Campaigns</p>
+                        <a href="/Admin/Charity" class="stat-link">View Campaigns →</a>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <div class="stat-icon">♧</div>
+                            <span class="stat-label">DONATIONS</span>
+                        </div>
+                        <h3 class="stat-number">@Model.TotalDonations.ToString("N2")</h3>
+                        <p class="stat-title">Total Donations (EGP)</p>
+                        <span class="stat-note">Across all campaigns</span>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <div class="stat-icon">✧</div>
+                            <span class="stat-label">ADHKAR</span>
+                        </div>
+                        <h3 class="stat-number">@Model.TotalAdhkar.ToString("N0")</h3>
+                        <p class="stat-title">Active Adhkar</p>
+                        <span class="stat-note">Available content</span>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <div class="stat-icon">☷</div>
+                            <span class="stat-label">QURAN</span>
+                        </div>
+                        <h3 class="stat-number">@Model.TotalChapters.ToString("N0")</h3>
+                        <p class="stat-title">Quran Chapters</p>
+                        <span class="stat-note">Holy Quran</span>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <div class="stat-icon">۞</div>
+                            <span class="stat-label">VERSES</span>
+                        </div>
+                        <h3 class="stat-number">@Model.TotalVerses.ToString("N0")</h3>
+                        <p class="stat-title">Quran Verses</p>
+                        <span class="stat-note">Total verses</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- WORSHIP GOALS -->
+            <section class="worship-section">
+                <div class="section-heading">
+                    <h2>Worship Goals Statistics</h2>
+                    <p>Overview of users' worship activities</p>
+                </div>
+
+                <div class="worship-grid">
+                    <div class="worship-card">
+                        <div class="worship-icon">✓</div>
+                        <div>
+                            <h3>@Model.CompletedGoals</h3>
+                            <p>Completed Goals</p>
+                        </div>
+                    </div>
+
+                    <div class="worship-card">
+                        <div class="worship-icon">◷</div>
+                        <div>
+                            <h3>@Model.InProgressGoals</h3>
+                            <p>In Progress</p>
+                        </div>
+                    </div>
+
+                    <div class="worship-card">
+                        <div class="worship-icon">○</div>
+                        <div>
+                            <h3>@Model.PendingGoals</h3>
+                            <p>Pending Goals</p>
+                        </div>
+                    </div>
+
+                    <div class="worship-card">
+                        <div class="worship-icon">◎</div>
+                        <div>
+                            <h3>@Model.CompletionRate.ToString("0.0")%</h3>
+                            <p>Completion Rate</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CHARTS AND ACTIVITIES -->
+            <section class="dashboard-bottom">
+                <div class="dashboard-panel chart-panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2>Donations Analytics</h2>
+                            <p>Monthly recorded donations (last 6 months)</p>
+                        </div>
+                        <span class="panel-icon">▥</span>
+                    </div>
+
+                    <div class="chart-legend">
+                        <span><i class="legend-donations"></i> Donations (EGP)</span>
+                    </div>
+
+                    <div class="chart">
+                        <div class="chart-content">
+                            <div class="chart-grid-lines">
+                                <span></span><span></span><span></span><span></span><span></span>
+                            </div>
+
+                            <div class="chart-bars">
+                                @foreach (var bar in Model.MonthlyAnalytics)
+                                {
+                                    <div class="month-group" title="@bar.Month: @bar.DonationsAmount.ToString("N2") EGP">
+                                        <div class="bar donations-bar" style="height: @(bar.HeightPercent)%; width: 52%;"></div>
+                                        <span>@bar.Month</span>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-panel activity-panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2>Recent Activities</h2>
+                            <p>Latest platform actions</p>
+                        </div>
+                        <span class="panel-icon">◷</span>
+                    </div>
+
+                    <div class="activity-list">
+                        @if (Model.RecentActivities.Any())
+                        {
+                            @foreach (var item in Model.RecentActivities)
+                            {
+                                <div class="activity-item">
+                                    <div class="activity-icon @item.TypeClass">@item.Icon</div>
+                                    <div class="activity-info">
+                                        <h4>@item.Title</h4>
+                                        <p>@item.Description</p>
+                                    </div>
+                                    <span class="activity-time">@item.TimeLabel</span>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <p style="color:#a8b0ab;font-size:12px;">No recent activities yet.</p>
+                        }
+                    </div>
+                </div>
+            </section>
+
+            <footer class="dashboard-footer">
+                <p>© 2026 ZAD Muslim | Home Admin</p>
+            </footer>
+        </div>
+    </main>
+
+    <script>
+            document.getElementById("currentDate").textContent = new Date().toLocaleDateString("en-US", {
+                weekday: "long",
+                year: "numeric",
+                month: "long",
+                day: "numeric"
+            });
+    </script>
+</body>
+</html>

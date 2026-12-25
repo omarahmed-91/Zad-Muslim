@@ -1,0 +1,334 @@
+﻿@page
+@model ZadMuslim.Pages.QuranModel
+@{
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZAD Muslim | Quran</title>
+
+    <link rel="icon" type="image/png" href="/image/logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/quran.css?v=27">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/sidebar.css" />
+    <script>window.currentUserId = @Model.CurrentUserId;</script>
+    <script src="/static/js/quran.js?v=30" defer></script>
+</head>
+
+<body>
+    <div class="dashboard">
+
+        <aside class="sidebar">
+            <div class="logo-container" id="sidebarToggle" role="button" tabindex="0"
+                 title="Toggle sidebar" aria-label="Toggle sidebar" aria-expanded="true">
+                <img src="/image/icon_home_page.png" alt="Zad Muslim" class="logo-img">
+            </div>
+
+            <div class="sidebar-divider"></div>
+
+            <nav class="navigation">
+                <a href="/Home" class="nav-item">
+                    <span class="nav-icon">⌂</span><span>Home</span>
+                </a>
+                <a href="/Quran" class="nav-item active">
+                    <span class="nav-icon">☪</span><span>Quran Section</span>
+                </a>
+                <a href="/Adhkar" class="nav-item">
+                    <span class="nav-icon">✧</span><span>Adhkar Section</span>
+                </a>
+                <a href="/Charity" class="nav-item">
+                    <span class="nav-icon">♡</span><span>Charity Section</span>
+                </a>
+                <a href="/Profile" class="nav-item">
+                    <span class="nav-icon">⚙</span><span>Profile Settings</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="welcome-card">
+                    <h3>Welcome to Zad Muslim</h3>
+                    <p>Your daily companion on your spiritual journey.</p>
+                </div>
+
+                <div class="sidebar-footer">
+                    <span class="user-avatar">@Model.CurrentUserInitial</span>
+                    <div class="user-info">
+                        <h4>@Model.CurrentUserName</h4>
+                        <p>Welcome back!</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="quran-layout" id="quranLayout">
+
+                <section class="quran-reader">
+                    <div class="reader-header">
+                        <div>
+                            <span class="section-label">QURAN READER</span>
+                            <h2 id="surahName">Select a Surah</h2>
+                            <p class="current-position" id="currentPosition">
+                                Select a Surah to start reading
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="reader-controls">
+                        <button id="nextSurah" disabled>
+                            <i class="fa-solid fa-chevron-left"></i> Next
+                        </button>
+
+                        <select id="surahSelect">
+                            <option value="">Choose Surah</option>
+                        </select>
+
+                        <button id="prevSurah" disabled>
+                            Previous <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+
+                    <div class="reading-session-controls">
+                        <div class="session-status">
+                            <span class="status-dot" id="sessionDot"></span>
+                            <span id="sessionStatus">No active reading session</span>
+                        </div>
+
+                        <div class="session-actions">
+                            <button class="start-reading-btn" id="startReading">
+                                <i class="fa-solid fa-play"></i> Start Reading
+                            </button>
+
+                            <button class="restart-reading-btn" id="restartReading">
+                                <i class="fa-solid fa-rotate-left"></i> Restart
+                            </button>
+
+                            <button class="finish-reading-btn" id="finishReading" disabled>
+                                <i class="fa-solid fa-stop"></i> Finish Reading
+                            </button>
+                        </div>
+
+                        <span id="sessionTimer">00:00:00</span>
+                    </div>
+
+                    <div class="audio-player-bar" id="audioPlayerBar">
+                        <div class="audio-top-row">
+                            <div class="audio-now-playing">
+                                <i class="fa-solid fa-headphones"></i>
+                                <span id="audioStatusText">Audio ready — choose a reciter &amp; Surah</span>
+                            </div>
+
+                            <select class="audio-reciter-select" id="reciterSelect" title="Choose Reciter">
+                                <option value="">Loading reciters...</option>
+                            </select>
+                        </div>
+
+                        <div class="audio-modes-row">
+                            <span class="click-mode-label">Click mode:</span>
+                            <div class="click-mode-switch" id="clickModeSwitch" role="group" aria-label="Click mode">
+                                <button type="button" class="click-mode-pill active" data-click-mode="ayah" title="Play the clicked Ayah">
+                                    <i class="fa-solid fa-volume-high"></i> Ayah
+                                </button>
+                                <button type="button" class="click-mode-pill" data-click-mode="word" title="Play the clicked Word alone (Word by Word)">
+                                    <i class="fa-solid fa-spell-check"></i> Word
+                                </button>
+                                <button type="button" class="click-mode-pill" data-click-mode="tafsir" title="Show Tafsir for the clicked Ayah">
+                                    <i class="fa-solid fa-book-quran"></i> Tafsir
+                                </button>
+                                <button type="button" class="click-mode-pill" data-click-mode="mark" title="Mark ayahs as read during a session">
+                                    <i class="fa-solid fa-check-double"></i> Mark
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="audio-range-row">
+                            <div class="audio-range-inputs">
+                                <label class="audio-range-label">
+                                    <span>From</span>
+                                    <select id="fromAyahSelect" class="audio-ayah-select" disabled title="Start Ayah">
+                                        <option value="">-</option>
+                                    </select>
+                                </label>
+                                <label class="audio-range-label">
+                                    <span>To</span>
+                                    <select id="toAyahSelect" class="audio-ayah-select" disabled title="End Ayah (defaults to end of Surah)">
+                                        <option value="">-</option>
+                                    </select>
+                                </label>
+                            </div>
+
+                            <div class="audio-mode-group">
+                                <button type="button" class="audio-mode-btn accent" id="playRangeBtn" disabled title="Play from selected Ayah to end Ayah">
+                                    <i class="fa-solid fa-play"></i> Play Range
+                                </button>
+                                <button type="button" class="audio-mode-btn" id="playPageBtn" disabled title="Play all ayahs on the current page in order">
+                                    <i class="fa-solid fa-book-open"></i> Play Page
+                                </button>
+                                <button type="button" class="audio-mode-btn" id="playFullSurahBtn" disabled title="Play the selected Surah from Ayah 1">
+                                    <i class="fa-solid fa-list"></i> Play Surah
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="audio-controls-row">
+                            <button type="button" class="audio-ctrl-btn" id="audioPrevBtn" disabled title="Previous Ayah">
+                                <i class="fa-solid fa-backward-step"></i>
+                            </button>
+                            <button type="button" class="audio-ctrl-btn primary" id="audioPlayPauseBtn" disabled title="Play / Pause">
+                                <i class="fa-solid fa-play" id="audioPlayPauseIcon"></i>
+                            </button>
+                            <button type="button" class="audio-ctrl-btn" id="audioNextBtn" disabled title="Next Ayah">
+                                <i class="fa-solid fa-forward-step"></i>
+                            </button>
+                            <button type="button" class="audio-ctrl-btn" id="audioStopBtn" disabled title="Stop">
+                                <i class="fa-solid fa-stop"></i>
+                            </button>
+
+                            <span class="audio-time" id="audioCurrentTime">00:00</span>
+                            <input type="range" class="audio-seek" id="audioSeekBar" min="0" max="100" value="0" step="0.1" disabled>
+                            <span class="audio-time" id="audioDuration">00:00</span>
+
+                            <select class="audio-speed" id="audioSpeedSelect" title="Playback speed">
+                                <option value="0.75">0.75x</option>
+                                <option value="1" selected>1x</option>
+                                <option value="1.25">1.25x</option>
+                                <option value="1.5">1.5x</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="quran-text" id="quranText">
+                        <div class="surah-list-header">
+                            <i class="fa-solid fa-book-open"></i>
+                            <h3>Select a Surah</h3>
+                            <p>Choose any Surah to start your Quran journey.</p>
+                        </div>
+                        <div class="surah-grid" id="surahGrid"></div>
+                    </div>
+
+                    <div class="reader-footer">
+                        <button id="nextPage" disabled>
+                            <i class="fa-solid fa-arrow-left"></i> Next
+                        </button>
+
+                        <span id="readingPosition">Page -</span>
+
+                        <button id="previousPage" disabled>
+                            Previous <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+
+                    <p class="quran-credits" style="margin: 14px auto 0; text-align: center; font-size: 12px; color: #5b6e64; line-height: 1.6;">
+                        Recitation audio by <a href="https://everyayah.com" target="_blank" rel="noopener noreferrer" style="color: #1f5c43; font-weight: 600; text-decoration: none;">EveryAyah</a>
+                        &middot; Tafsir &amp; Mushaf metadata by <a href="https://alquran.cloud" target="_blank" rel="noopener noreferrer" style="color: #1f5c43; font-weight: 600; text-decoration: none;">AlQuran Cloud</a>
+                        &middot; Word-by-word audio by <a href="https://quran.com" target="_blank" rel="noopener noreferrer" style="color: #1f5c43; font-weight: 600; text-decoration: none;">Quran.com</a>
+                    </p>
+                </section>
+
+                <section class="widgets" id="widgets">
+
+                    <div class="widget-card">
+                        <div class="widget-heading">
+                            <h3>Daily Reading Goal</h3>
+                            <i class="fa-solid fa-bullseye"></i>
+                        </div>
+
+                        <h2 id="goalText">0 / 5 Pages</h2>
+
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="goalProgress" style="width: 0%"></div>
+                        </div>
+
+                        <p id="goalMessage">Start reading to achieve your daily goal.</p>
+
+                        <button class="edit-goal-btn" id="editGoal">
+                            <i class="fa-solid fa-pen"></i> Edit Goal
+                        </button>
+                    </div>
+
+                    <div class="widget-card">
+                        <div class="widget-heading">
+                            <h3>Reading Progress</h3>
+                            <i class="fa-solid fa-chart-line"></i>
+                        </div>
+
+                        <div class="stat">
+                            <span>Pages Read</span>
+                            <strong id="totalPages">0</strong>
+                        </div>
+                        <div class="stat">
+                            <span>Surahs Completed</span>
+                            <strong id="completedSurahs">0</strong>
+                        </div>
+                        <div class="stat">
+                            <span>Reading Streak</span>
+                            <strong id="readingStreak">0 Days</strong>
+                        </div>
+                        <div class="stat">
+                            <span>Total Reading Time</span>
+                            <strong id="totalReadingTime">0 min</strong>
+                        </div>
+                    </div>
+
+                    <div class="widget-card">
+                        <div class="widget-heading">
+                            <h3>Recent Sessions</h3>
+                            <i class="fa-solid fa-clock-rotate-left"></i>
+                        </div>
+
+                        <div id="recentSessions">
+                            <p class="empty-sessions">No reading sessions yet.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <aside class="widget-toolbar">
+                    <button class="tool-btn" data-widget="0" title="Daily Goal">
+                        <i class="fa-solid fa-bullseye"></i>
+                    </button>
+                    <button class="tool-btn" data-widget="1" title="Reading Progress">
+                        <i class="fa-solid fa-chart-line"></i>
+                    </button>
+                    <button class="tool-btn" data-widget="2" title="Recent Sessions">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                    </button>
+                </aside>
+
+            </div>
+        </main>
+    </div>
+    <!-- TAFSIR MODAL -->
+    <div class="tafsir-modal-overlay" id="tafsirModal" aria-hidden="true">
+        <div class="tafsir-modal" role="dialog" aria-modal="true" aria-labelledby="tafsirModalTitle">
+            <div class="tafsir-modal-header">
+                <div>
+                    <span class="section-label">TAFSIR</span>
+                    <h3 id="tafsirModalTitle">تفسير الآية</h3>
+                </div>
+                <button type="button" class="tafsir-close-btn" id="closeTafsirBtn" aria-label="Close Tafsir">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="tafsir-toolbar">
+                <select id="tafsirEditionSelect" class="tafsir-edition-select" title="Choose Tafsir">
+                    <option value="ar.muyassar" selected>التفسير الميسر</option>
+                    <option value="ar.jalalayn">تفسير الجلالين</option>
+                </select>
+                <button type="button" class="audio-mode-btn accent" id="tafsirListenBtn">
+                    <i class="fa-solid fa-volume-high"></i> استمع للآية
+                </button>
+            </div>
+
+            <div class="tafsir-ayah-box" id="tafsirAyahText"></div>
+            <div class="tafsir-body" id="tafsirBodyText">جاري تحميل التفسير...</div>
+        </div>
+    </div>
+</body>
+</html>

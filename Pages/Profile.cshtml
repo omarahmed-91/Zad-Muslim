@@ -1,0 +1,139 @@
+﻿@page
+@model ZadMuslim.Pages.ProfileModel
+@{
+    Layout = null;
+}
+
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ZAD Muslim | Profile Settings</title>
+    <link rel="icon" type="image/x-icon" href="/image/logo.png" />
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/static/css/profile.css?v=3" />
+    <link rel="stylesheet" href="/static/css/sidebar.css" />
+    <script src="/static/js/sidebar.js" defer></script>
+</head>
+<body>
+    <div class="dashboard">
+
+        <aside class="sidebar">
+            <div class="logo-container">
+                <img src="/image/icon_home_page.png" alt="Zad Muslim" class="logo-img" />
+            </div>
+            <div class="sidebar-divider"></div>
+
+            <nav class="navigation">
+                <a href="/Home" class="nav-item"><span class="nav-icon">⌂</span><span>Home</span></a>
+                <a href="/Quran" class="nav-item"><span class="nav-icon">☪</span><span>Quran Section</span></a>
+                <a href="/Adhkar" class="nav-item"><span class="nav-icon">✧</span><span>Adhkar Section</span></a>
+                <a href="/Charity" class="nav-item"><span class="nav-icon">♡</span><span>Charity Section</span></a>
+                <a href="/Profile" class="nav-item active"><span class="nav-icon">⚙</span><span>Profile Settings</span></a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <form method="post" action="/Logout" class="sidebar-logout-form" onsubmit="return confirm('Are you sure you want to log out?');">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="sidebar-logout-btn">
+                        <span class="nav-icon">↪</span><span>Logout</span>
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-header">
+                <div>
+                    <h1>Profile Settings</h1>
+                    <p>Manage your account information and password.</p>
+                </div>
+                <div class="header-avatar" title="@Model.DisplayName">@Model.Initial</div>
+            </header>
+
+            @if (!string.IsNullOrEmpty(Model.SuccessMessage))
+            {
+                <div class="msg ok">@Model.SuccessMessage</div>
+            }
+
+            <section class="profile-overview">
+                <div class="profile-avatar">@Model.Initial</div>
+                <div class="profile-details">
+                    <h2>@Model.DisplayName</h2>
+                    <p>@Model.DisplayEmail</p>
+                </div>
+                <span class="account-badge">@Model.Role Account</span>
+            </section>
+
+            <!-- Personal info -->
+            <section class="settings-card">
+                <div class="card-heading">
+                    <div>
+                        <h2>Personal Information</h2>
+                        <p>Update your name and email.</p>
+                    </div>
+                    <div class="heading-icon" aria-hidden="true">👤</div>
+                </div>
+
+                @if (!string.IsNullOrEmpty(Model.ProfileError))
+                {
+                    <div class="msg err">@Model.ProfileError</div>
+                }
+
+                <form method="post" action="?handler=Profile">
+                    @Html.AntiForgeryToken()
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="FullName">Full Name</label>
+                            <input id="FullName" name="FullName" type="text" maxlength="100" value="@Model.FullName" placeholder="Enter your full name" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="Email">Email Address</label>
+                            <input id="Email" name="Email" type="email" maxlength="150" value="@Model.Email" placeholder="Enter your email" required />
+                        </div>
+                    </div>
+                    <button type="submit" class="primary-btn">Save Changes</button>
+                </form>
+            </section>
+
+            <!-- Password -->
+            <section class="settings-card">
+                <div class="card-heading">
+                    <div>
+                        <h2>Change Password</h2>
+                        <p>Keep your account secure by updating your password (minimum 8 characters).</p>
+                    </div>
+                    <div class="heading-icon" aria-hidden="true">🔒</div>
+                </div>
+
+                @if (!string.IsNullOrEmpty(Model.PasswordError))
+                {
+                    <div class="msg err">@Model.PasswordError</div>
+                }
+
+                <form method="post" action="?handler=Password">
+                    @Html.AntiForgeryToken()
+                    <div class="form-grid">
+                        <div class="form-group form-group-full">
+                            <label for="CurrentPassword">Current Password</label>
+                            <input id="CurrentPassword" name="CurrentPassword" type="password" placeholder="Enter current password" autocomplete="current-password" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="NewPassword">New Password</label>
+                            <input id="NewPassword" name="NewPassword" type="password" minlength="8" placeholder="Enter new password" autocomplete="new-password" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="ConfirmPassword">Confirm New Password</label>
+                            <input id="ConfirmPassword" name="ConfirmPassword" type="password" minlength="8" placeholder="Confirm new password" autocomplete="new-password" required />
+                        </div>
+                    </div>
+                    <button type="submit" class="primary-btn">Update Password</button>
+                </form>
+            </section>
+
+            <footer class="page-footer">ZAD Muslim</footer>
+        </main>
+    </div>
+</body>
+</html>

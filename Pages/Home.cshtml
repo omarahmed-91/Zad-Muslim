@@ -1,0 +1,331 @@
+﻿@page
+@model ZadMuslim.Pages.HomeModel
+@{
+    Layout = null;
+}
+
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ZAD Muslim | Home</title>
+    <link rel="icon" type="image/x-icon" href="/image/logo.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="/static/css/home.css?v=3" />
+    <link rel="stylesheet" href="/static/css/sidebar.css" />
+    <script src="/static/js/sidebar.js" defer></script>
+    <link rel="stylesheet" href="/static/css/glass.css?v=2">
+    <script>window.currentUserId = @Model.CurrentUserId;</script>
+</head>
+
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo-container">
+                <img src="/image/icon_home_page.png" alt="Zad Muslim" class="logo-img" />
+            </div>
+
+            <div class="sidebar-divider"></div>
+
+            <nav class="navigation">
+                <a href="/Home" class="nav-item active">
+                    <span class="nav-icon">⌂</span>
+                    <span>Home</span>
+                </a>
+                <a href="/Quran" class="nav-item">
+                    <span class="nav-icon">☪</span>
+                    <span>Quran Section</span>
+                </a>
+                <a href="/Adhkar" class="nav-item">
+                    <span class="nav-icon">✧</span>
+                    <span>Adhkar Section</span>
+                </a>
+                <a href="/Charity" class="nav-item">
+                    <span class="nav-icon">♡</span>
+                    <span>Charity Section</span>
+                </a>
+                <a href="/Profile" class="nav-item">
+                    <span class="nav-icon">⚙</span>
+                    <span>Profile Settings</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <form method="post" action="/Logout" class="sidebar-logout-form" onsubmit="return confirm('Are you sure you want to log out?');">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="sidebar-logout-btn">
+                        <span class="nav-icon">↪</span>
+                        <span>Logout</span>
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="top-header glass-header">
+                <div class="backdrop"></div>
+                <div class="backdrop-edge"></div>
+                <div>
+                    <p class="eyebrow">YOUR DAILY SPIRITUAL COMPANION</p>
+                    <h1>Assalamu Alaikum, @Model.UserName</h1>
+                    <p class="header-subtitle">Your journey towards a better day starts here.</p>
+                </div>
+
+                <div class="header-date" id="todayDate"></div>
+            </header>
+
+            <!-- Quranic Verse -->
+            <section class="verse-banner">
+                <div class="verse-ornament">۞</div>
+                <p class="verse-text" dir="rtl">@Model.DailyVerseText</p>
+                <span class="verse-reference" dir="rtl">@Model.DailyVerseReference</span>
+                <div class="verse-ornament">۞</div>
+            </section>
+
+            <!-- KPI Cards -->
+            <section class="kpi-grid">
+                <article class="kpi-card">
+                    <p>Quran Reading Progress</p>
+                    <strong>@Model.ReadingProgress%</strong>
+                    <span class="kpi-note">@Model.TodayPages of @Model.DailyTarget pages today</span>
+                </article>
+
+                <article class="kpi-card">
+                    <p>Completed Goals</p>
+                    <strong id="kpiCompletedGoals">@Model.CompletedGoals</strong>
+                    <span class="kpi-note">Your completed worship goals</span>
+                </article>
+
+                <article class="kpi-card">
+                    <p>Favorite Adhkar</p>
+                    <strong>@Model.FavoriteCount</strong>
+                    <span class="kpi-note">Saved Adhkar</span>
+                </article>
+
+                <article class="kpi-card">
+                    <p>Total Donations</p>
+                    <strong>@Model.TotalDonations.ToString("N2") <small>EGP</small></strong>
+                    <span class="kpi-note">Your recorded contributions</span>
+                </article>
+            </section>
+
+            <!-- Quran Section -->
+            <section class="content-card quran-card">
+                <div class="section-heading">
+                    <div>
+                        <span class="section-kicker">KEEP YOUR JOURNEY GOING</span>
+                        <h2>Holy Quran</h2>
+                    </div>
+                    <span class="section-symbol">☪</span>
+                </div>
+
+                <div class="quran-content">
+                    <div>
+                        <p class="muted-label">Your Last Reading Position</p>
+
+                        @if (Model.LastPageNum > 0 && !string.IsNullOrWhiteSpace(Model.LastSurahNameArabic))
+                        {
+                            <h3 id="lastReadingPosition" dir="rtl">@Model.LastSurahNameArabic (@Model.LastSurahNameEnglish) — Page @Model.LastPageNum</h3>
+                            <p class="quran-meta">You have completed @Model.QuranSessions reading sessions.</p>
+                            <p class="quran-description">Continue reading from where you stopped and keep your daily habit.</p>
+                        }
+                        else if (Model.QuranSessions > 0)
+                        {
+                            <h3 id="lastReadingPosition" dir="rtl">Continue Your Quran Journey</h3>
+                            <p class="quran-meta">You have completed @Model.QuranSessions reading sessions.</p>
+                            <p class="quran-description">Continue your reading and keep building your daily habit.</p>
+                        }
+                        else
+                        {
+                            <h3 id="lastReadingPosition" dir="rtl">No Reading Yet</h3>
+                            <p class="quran-meta">No Quran reading sessions recorded.</p>
+                            <p class="quran-description">Start reading to see your progress here.</p>
+                        }
+
+                        <a class="gold-button" href="/Quran">
+                            Start Reading <span>→</span>
+                        </a>
+                    </div>
+
+                    <div class="progress-side">
+                        <div class="progress-number">@Model.ReadingProgress<span>%</span></div>
+                        <p>Today's Reading Progress</p>
+
+                        <div class="progress-track">
+                            <span style="width: @(Model.ReadingProgress)%"></span>
+                        </div>
+
+                        <small>@Model.TodayPages of @Model.DailyTarget pages completed today.</small>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Daily Suggested Dhikr -->
+            <section class="content-card dhikr-card">
+                <div class="section-heading">
+                    <div>
+                        <span class="section-kicker">A MOMENT OF REMEMBRANCE</span>
+                        <h2>Daily Dhikr</h2>
+                    </div>
+                    <span class="section-symbol">✧</span>
+                </div>
+
+                <div class="dhikr-body">
+                    <p class="dhikr-text" dir="rtl">@Model.DailyDhikrText</p>
+                    <p class="dhikr-source">
+                        @Model.DailyDhikrCategory
+                        @if (!string.IsNullOrWhiteSpace(Model.DailyDhikrSource))
+                        {
+                            <span> · @Model.DailyDhikrSource</span>
+                        }
+                    </p>
+
+                    <div class="dhikr-bottom">
+                        <span>Repetition Count: <b>@Model.DailyDhikrRepeat</b></span>
+                        <a href="/Adhkar" class="text-link">View All Adhkar →</a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Goals and Insights -->
+            <section class="goals-area">
+                <!-- Daily Goals Checklist (Synced with SQL Server WORSHIP_GOAL) -->
+                <div class="goals-column" id="goalsColumn">
+                    <div class="section-heading goals-heading">
+                        <div>
+                            <span class="section-kicker">BUILD YOUR DAILY HABITS</span>
+                            <h2>Daily Goals</h2>
+                        </div>
+
+                        <div class="goals-heading-actions">
+                            <button type="button" class="add-goal-btn" id="addGoalBtn" title="Add a new goal" aria-label="Add a new goal">
+                                + Add
+                            </button>
+                            <span class="goal-count" id="goalCount">0 / 0 Completed</span>
+                        </div>
+                    </div>
+
+                    <div class="goals-progress">
+                        <span id="goalsProgressBar"></span>
+                    </div>
+
+                    <!-- Loaded from SQL Server by home.js -->
+                    <div class="checklist" id="goalChecklist"></div>
+                </div>
+
+                <!-- Recent Activity and Charts -->
+                <div class="insights-column" id="insightsColumn">
+                    <div class="insights-tabs">
+                        <button class="insight-tab active" type="button" data-panel="activityPanel">Recent Activity</button>
+                        <button class="insight-tab" type="button" data-panel="chartsPanel">Charts</button>
+                    </div>
+
+                    <div class="glass-panel">
+                        <!-- Recent Activity -->
+                        <div class="insight-panel active" id="activityPanel">
+                            <div class="panel-heading">
+                                <div>
+                                    <span class="section-kicker">YOUR LATEST ACTIONS</span>
+                                    <h3>Recent Activity</h3>
+                                </div>
+                                <span class="panel-icon">◷</span>
+                            </div>
+
+                            <div class="activity-list">
+                                @if (Model.RecentActivities.Any())
+                                {
+                                    @foreach (var activity in Model.RecentActivities)
+                                    {
+                                        <div class="activity-item">
+                                            <span class="activity-dot"></span>
+                                            <div>
+                                                <b>@activity.Title</b>
+                                                <small>@activity.Description</small>
+                                            </div>
+                                            <time>@activity.Date.ToString("dd MMM")</time>
+                                        </div>
+                                    }
+                                }
+                                else
+                                {
+                                    <p class="empty-goals">No activity yet. Start using Zad Muslim!</p>
+                                }
+                            </div>
+                        </div>
+
+                        <!-- Charts -->
+                        <div class="insight-panel" id="chartsPanel">
+                            <div class="panel-heading">
+                                <div>
+                                    <span class="section-kicker">YOUR WEEKLY PERFORMANCE</span>
+                                    <h3>Weekly Achievements</h3>
+                                </div>
+                            </div>
+
+                            <div class="chart-wrap">
+                                <canvas id="weeklyChart" aria-label="Weekly worship goals and Quran sessions chart"></canvas>
+                            </div>
+
+                            <p class="chart-caption">Quran reading sessions and completed goals over the last 7 days.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <footer class="page-footer">
+                Zad Muslim · May your day be filled with blessings.
+            </footer>
+        </main>
+    </div>
+
+    <!-- Add Goal Modal -->
+    <div class="goal-modal" id="goalModal">
+        <form class="goal-modal-card" id="goalForm">
+            <h3>Add a New Goal</h3>
+
+            <label for="goalTitle">Goal title</label>
+            <input type="text" id="goalTitle" maxlength="150" placeholder="e.g. Read Surah Al-Kahf" required />
+
+            <label for="goalDescription">Description (optional)</label>
+            <input type="text" id="goalDescription" maxlength="200" placeholder="e.g. Read it on Friday" />
+
+            <div class="goal-modal-actions">
+                <button type="button" class="modal-cancel-btn" id="cancelGoalBtn">Cancel</button>
+                <button type="submit" class="modal-save-btn">Add Goal</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+            window.homeWeeklyLabels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.WeeklyLabels));
+            window.homeWeeklySessions = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.WeeklySessions));
+            window.homeWeeklyCompletedGoals = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.WeeklyCompletedGoals));
+    </script>
+    <script src="/static/js/home.js?v=3"></script>
+    <script>
+            (function () {
+                const el = document.getElementById("lastReadingPosition");
+                if (!el) return;
+                const userKey = window.currentUserId ? `u${window.currentUserId}_` : "guest_";
+                const posKey = `zad_quran_${userKey}position_v2`;
+                try {
+                    const raw = localStorage.getItem(posKey);
+                    if (!raw) return;
+                    const pos = JSON.parse(raw);
+                    if (pos && pos.displayPage && pos.surahAr) {
+                        el.textContent = `${pos.surahAr} (${pos.surahEn}) — Page ${pos.displayPage}`;
+                    }
+                } catch (_) { }
+            })();
+    </script>
+</body>
+</html>

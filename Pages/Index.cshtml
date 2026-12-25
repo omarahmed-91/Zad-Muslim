@@ -1,0 +1,60 @@
+﻿@page
+@model IndexModel
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ZAD Muslim | Login</title>
+    <link rel="icon" type="image/x-icon" href="/image/logo.png" />
+    <link rel="stylesheet" href="/static/css/login.css" />
+    <style>
+            .form-error {
+                color: #e88d8d;
+                text-align: center;
+                font-size: 13px;
+                margin-bottom: 10px;
+            }
+    </style>
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+</head>
+<body>
+    <div class="wrapper">
+        <div class="login-box">
+            <form method="post">
+                <h2>Login</h2>
+
+                @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+                {
+                    <p class="form-error">@Model.ErrorMessage</p>
+                }
+
+                <div class="input-box">
+                    <span class="icon"><ion-icon name="mail"></ion-icon></span>
+                    <input type="email" name="Email" value="@Model.Email" required />
+                    <label>Email</label>
+                </div>
+
+                <div class="input-box">
+                    <span class="icon"><ion-icon name="lock-closed"></ion-icon></span>
+                    <input type="password" name="Password" required />
+                    <label>Password</label>
+                </div>
+
+                <div class="remember-forgot">
+                    <label>
+                        <input type="checkbox" name="RememberMe" value="true" />
+                        Remember me
+                    </label>
+                </div>
+
+                <button type="submit">Login</button>
+
+                <div class="register-link">
+                    <p>Don't have an account? <a href="/SignUp">Register</a></p>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,120 @@
+﻿@page
+@model ZadMuslim.Pages.AdhkarModel
+@{
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZAD Muslim | Adhkar</title>
+
+    <link rel="icon" type="image/png" href="/image/logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/Adhkar.css?v=1">
+    <link rel="stylesheet" href="/static/css/sidebar.css" />
+    <script src="/static/js/sidebar.js" defer></script>
+    <script src="/static/js/Adhkar.js?v=1" defer></script>
+    <link rel="stylesheet" href="/static/css/glass.css?v=2">
+</head>
+
+<body>
+    <div class="dashboard">
+
+        <aside class="sidebar">
+            <div class="logo-container" id="sidebarToggle" role="button" tabindex="0"
+                 title="Toggle sidebar" aria-label="Toggle sidebar" aria-expanded="true">
+                <img src="/image/icon_home_page.png" alt="Zad Muslim" class="logo-img">
+            </div>
+
+            <div class="sidebar-divider"></div>
+
+            <nav class="navigation">
+                <a href="/Home" class="nav-item">
+                    <span class="nav-icon">⌂</span><span>Home</span>
+                </a>
+                <a href="/Quran" class="nav-item">
+                    <span class="nav-icon">☪</span><span>Quran Section</span>
+                </a>
+                <a href="/Adhkar" class="nav-item active">
+                    <span class="nav-icon">✧</span><span>Adhkar Section</span>
+                </a>
+                <a href="/Charity" class="nav-item">
+                    <span class="nav-icon">♡</span><span>Charity Section</span>
+                </a>
+                <a href="/Profile" class="nav-item">
+                    <span class="nav-icon">⚙</span><span>Profile Settings</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="welcome-card">
+                    <h3>Welcome to Zad Muslim</h3>
+                    <p>Your daily companion on your spiritual journey.</p>
+                </div>
+
+                <div class="sidebar-footer">
+                    <span class="user-avatar">@Model.CurrentUserInitial</span>
+                    <div class="user-info">
+                        <h4>@Model.CurrentUserName</h4>
+                        <p>Welcome back!</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-header glass-header">
+                <div class="backdrop"></div>
+                <div class="backdrop-edge"></div>
+                <div>
+                    <h1>Adhkar Section</h1>
+                    <p>Remember Allah throughout your day.</p>
+                </div>
+                <div class="header-avatar">@Model.CurrentUserInitial</div>
+            </header>
+
+            <section class="adhkar-layout" id="adhkarLayout">
+                <div class="adhkar-main-box">
+                    <div id="mainContent"></div>
+                </div>
+
+                <button class="favorites-tab"
+                        id="favoritesToggle"
+                        type="button"
+                        aria-label="Toggle favorites"
+                        aria-expanded="false">
+                    <span class="fav-tab-icon">♡</span>
+                    <span class="fav-tab-text">Favorites</span>
+                </button>
+
+                <aside class="favorites-panel"
+                       id="favoritesPanel"
+                       aria-hidden="true">
+                    <div class="favorites-heading">
+                        <div>
+                            <span class="favorite-heart">♡</span>
+                            <h2>My Favorites</h2>
+                        </div>
+                        <button id="closeFavorites"
+                                class="close-fav"
+                                type="button"
+                                aria-label="Close favorites">
+                            ×
+                        </button>
+                    </div>
+
+                    <div class="favorites-list" id="favoritesList"></div>
+                </aside>
+            </section>
+
+            <footer class="page-footer">
+                ZAD Muslim © 2026 - Dhikr &amp; Dua
+            </footer>
+        </main>
+    </div>
+</body>
+</html>
