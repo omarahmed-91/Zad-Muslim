@@ -1,0 +1,205 @@
+/* =========================================
+   SHARED SIDEBAR (expanded + collapsed rail)
+   Load this AFTER the page's own CSS
+========================================= */
+
+:root {
+    --zad-sw: 280px;
+}
+
+@media (max-width: 900px) {
+    :root {
+        --zad-sw: 220px;
+    }
+}
+
+@media (max-width: 650px) {
+    :root {
+        --zad-sw: 190px;
+    }
+}
+
+:root.sidebar-collapsed {
+    --zad-sw: 100px;
+}
+
+/* ---------- Sidebar (same on every page) ---------- */
+
+.sidebar {
+    position: fixed !important;
+    top: 0;
+    left: 0;
+    width: var(--zad-sw) !important;
+    min-width: 0 !important;
+    height: 100vh !important;
+    min-height: 0 !important;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+    overflow-y: auto;
+    z-index: 1000;
+}
+
+    .sidebar::-webkit-scrollbar {
+        width: 0;
+    }
+
+    .sidebar .logo-container {
+        cursor: pointer;
+        border-radius: 14px;
+        flex-shrink: 0;
+    }
+
+        .sidebar .logo-container:focus-visible {
+            outline: 2px solid #d4af70;
+            outline-offset: 3px;
+        }
+
+    .sidebar .user-avatar {
+        flex-shrink: 0;
+        min-width: 42px;
+    }
+
+/* keep the sidebar the same on small screens (profile / charity used to stack it) */
+.dashboard {
+    flex-direction: row !important;
+}
+
+.sidebar .navigation {
+    flex-direction: column !important;
+    flex-wrap: nowrap !important;
+}
+
+.sidebar .sidebar-bottom {
+    display: block !important;
+}
+
+/* ---------- Main content follows the sidebar ---------- */
+
+.main-content {
+    margin-left: var(--zad-sw) !important;
+    width: calc(100% - var(--zad-sw)) !important;
+    min-width: 0;
+    transition: margin-left .3s ease, width .3s ease;
+}
+
+/* ---------- Animation (enabled after first paint) ---------- */
+
+html.sidebar-ready .sidebar {
+    transition: width .3s ease, padding .3s ease, top .3s ease, left .3s ease, height .3s ease, border-radius .3s ease;
+}
+
+    html.sidebar-ready .sidebar .logo-container {
+        transition: height .3s ease;
+    }
+
+    html.sidebar-ready .sidebar .logo-img {
+        transition: width .3s ease, height .3s ease;
+    }
+
+html.sidebar-collapsed .main-content {
+    margin-left: 100px !important;
+    width: calc(100% - 100px) !important;
+}
+/* =========================================
+   COLLAPSED SIDEBAR (icon rail)
+========================================= */
+
+html.sidebar-collapsed .sidebar {
+    top: 12px;
+    left: 12px;
+    width: 76px !important;
+    height: calc(100vh - 24px) !important;
+    padding: 18px 0 !important;
+    border: 1px solid rgba(212,175,112,.18);
+    border-radius: 38px;
+    align-items: center;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,.35);
+}
+
+    html.sidebar-collapsed .sidebar .logo-container {
+        height: 56px;
+        min-height: 56px;
+        margin-bottom: 12px;
+    }
+
+    html.sidebar-collapsed .sidebar .logo-img {
+        width: 48px;
+        height: 48px;
+    }
+
+    html.sidebar-collapsed .sidebar .sidebar-divider {
+        width: 34px;
+        margin-bottom: 18px;
+    }
+
+    html.sidebar-collapsed .sidebar .navigation {
+        align-items: center;
+    }
+
+    html.sidebar-collapsed .sidebar .nav-item {
+        width: 48px;
+        height: 48px;
+        padding: 0;
+        justify-content: center;
+        gap: 0;
+        border-radius: 50%;
+        background: #1d2823;
+        border-left: 0;
+    }
+
+        html.sidebar-collapsed .sidebar .nav-item:hover {
+            transform: none;
+        }
+
+        html.sidebar-collapsed .sidebar .nav-item.active {
+            background: #1c5947;
+            box-shadow: 0 0 0 1px #d4af70 inset;
+        }
+
+        html.sidebar-collapsed .sidebar .nav-item span:not(.nav-icon),
+        html.sidebar-collapsed .sidebar .welcome-card,
+        html.sidebar-collapsed .sidebar .user-info,
+        html.sidebar-collapsed .sidebar .user-arrow {
+            display: none;
+        }
+
+    html.sidebar-collapsed .sidebar .sidebar-bottom {
+        padding-top: 0;
+    }
+
+    html.sidebar-collapsed .sidebar .sidebar-footer {
+        padding: 0;
+        background: transparent;
+        border: 0;
+    }
+
+        html.sidebar-collapsed .sidebar .sidebar-footer:hover {
+            transform: none;
+            background: transparent;
+        }
+
+.sidebar a.sidebar-footer,
+.sidebar a.sidebar-footer:visited {
+    color: inherit;
+    text-decoration: none;
+}
+
+    .sidebar a.sidebar-footer .user-info h4 {
+        color: #f5f5f5;
+    }
+
+    .sidebar a.sidebar-footer .user-info p {
+        color: #9ba49e;
+    }
+
+/* =========================================
+   SIDEBAR BACKGROUND IMAGE
+   image: /image/sidebar_bg.jpg
+   (dark overlay keeps the text readable)
+========================================= */
+
+.sidebar {
+    background: linear-gradient(rgba(14, 21, 18, 0.72), rgba(14, 21, 18, 0.80)), url("/image/sidebar_bg.jpg") center / cover no-repeat;
+}

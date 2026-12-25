@@ -1,0 +1,140 @@
+
+
+/* =========================================
+   ZAD MUSLIM - NEXT-LEVEL FROSTED GLASS
+   Inspired by Josh W. Comeau's backdrop-filter technique
+   Include ONLY on: Login, SignUp, Home, Adhkar, Charity
+========================================= */
+:root {
+    --glass-bg: rgba(20, 32, 26, 0.42);
+    --glass-bg-strong: rgba(16, 26, 21, 0.62);
+    --glass-bg-fallback: rgba(18, 28, 23, 0.94);
+    --glass-border: rgba(212, 175, 112, 0.24);
+    --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    --glass-shadow: 0 14px 38px rgba(0, 0, 0, 0.36);
+    --glass-edge-thickness: 5px;
+}
+
+/* 1) Glass Cards & Modals across Home, Adhkar, Charity, Login, SignUp */
+.glass-card,
+.login-container,
+.signup-container,
+.login-card,
+.signup-card,
+.auth-card,
+.kpi-card,
+.content-card,
+.verse-banner,
+.glass-panel,
+.goal-modal-card,
+.stat-card,
+.adhkar-main-box,
+.favorites-panel,
+.campaign-card,
+.modal-content {
+    background: var(--glass-bg-fallback);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-highlight), var(--glass-shadow);
+}
+
+@supports (backdrop-filter: blur(14px)) or (-webkit-backdrop-filter: blur(14px)) {
+    .glass-card,
+    .login-container,
+    .signup-container,
+    .login-card,
+    .signup-card,
+    .auth-card,
+    .kpi-card,
+    .content-card,
+    .verse-banner,
+    .glass-panel,
+    .goal-modal-card,
+    .stat-card,
+    .adhkar-main-box,
+    .favorites-panel,
+    .campaign-card,
+    .modal-content {
+        background: var(--glass-bg);
+        -webkit-backdrop-filter: blur(16px) saturate(150%);
+        backdrop-filter: blur(16px) saturate(150%);
+    }
+
+    .goal-modal-card,
+    .modal-content,
+    .favorites-panel {
+        background: var(--glass-bg-strong);
+        -webkit-backdrop-filter: blur(22px) saturate(160%);
+        backdrop-filter: blur(22px) saturate(160%);
+    }
+}
+
+/* 2) Next-Level Sticky Frosted Header (Josh Comeau's 2x backdrop + glassy edge)
+      Add <div class="backdrop"></div><div class="backdrop-edge"></div> inside .top-header
+*/
+.dashboard,
+.main-content {
+    overflow-x: clip;
+}
+
+.top-header.glass-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(15, 23, 19, 0.92);
+    border-bottom: 1px solid rgba(212, 175, 112, 0.22);
+    padding-top: 14px;
+    padding-bottom: 14px;
+    padding-left: 16px;
+    padding-right: 16px;
+    border-radius: 0 0 14px 14px;
+}
+
+    .top-header.glass-header > :not(.backdrop):not(.backdrop-edge) {
+        position: relative;
+        z-index: 2;
+    }
+
+@supports (backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px)) {
+    .top-header.glass-header {
+        background: rgba(15, 23, 19, 0.28);
+    }
+
+        .top-header.glass-header .backdrop {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient( to bottom, rgba(15, 23, 19, 0.55) 0%, rgba(15, 23, 19, 0.08) 50% );
+            -webkit-backdrop-filter: blur(18px) brightness(95%) saturate(155%);
+            backdrop-filter: blur(18px) brightness(95%) saturate(155%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .top-header.glass-header .backdrop-edge {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: var(--glass-edge-thickness);
+            background: rgba(255, 255, 255, 0.08);
+            -webkit-backdrop-filter: blur(10px) brightness(120%);
+            backdrop-filter: blur(10px) brightness(120%);
+            transform: translateY(100%);
+            pointer-events: none;
+            z-index: 1;
+        }
+}
+
+@supports (mask-image: none) or (-webkit-mask-image: none) {
+    .top-header.glass-header .backdrop {
+        height: 200%;
+        -webkit-mask-image: linear-gradient( to bottom, black 0% 50%, transparent 50% 100% );
+        mask-image: linear-gradient( to bottom, black 0% 50%, transparent 50% 100% );
+    }
+
+    .top-header.glass-header .backdrop-edge {
+        height: 100%;
+        inset: 0;
+        -webkit-mask-image: linear-gradient( to bottom, black 0, black var(--glass-edge-thickness), transparent var(--glass-edge-thickness) );
+        mask-image: linear-gradient( to bottom, black 0, black var(--glass-edge-thickness), transparent var(--glass-edge-thickness) );
+    }
+}
