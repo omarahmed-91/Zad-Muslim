@@ -1,0 +1,29 @@
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Build folders
+bin/
+obj/
+[Bb]uild/
+[Dd]ebug/
+[Rr]elease/
+
+# IDE
+.idea/
+.vscode/
+
+# Logs
+*.log
+
+# Local settings
+appsettings.Local.json
+
+# User-specific files
+*.csproj.user
+
+# Operating system
+.DS_Store
+Thumbs.db
